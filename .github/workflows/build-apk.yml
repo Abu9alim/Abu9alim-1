@@ -64,8 +64,18 @@ jobs:
           cat > www/native.js <<'EOF'
           /* NextStop - native Android layer. Runs only inside the Android app, never in the browser. */
           (function(){
-          var C=window.Capacitor;
-          if(!C||!C.isNativePlatform||!C.isNativePlatform())return;
+          function nsBoot(n){
+           var C=window.Capacitor,ok=false,pf="";
+           try{pf=C&&C.getPlatform?C.getPlatform():""}catch(e){}
+           try{ok=!!(C&&((C.isNativePlatform&&C.isNativePlatform())||pf==="android"||C.platform==="android"))}catch(e){}
+           if(!ok){
+            window.__nsNatWhy=(!C?"noCapacitor":"notNative:"+pf)+" try"+n;
+            if(n<30)setTimeout(function(){nsBoot(n+1)},300);
+            return;
+           }
+           try{nsMain(C);window.__nsNatWhy="ok"}catch(e){window.__nsNatWhy="CRASH "+String(e&&e.message||e)+" @"+String(e&&e.stack||"").split("\n")[1]}
+          }
+          function nsMain(C){
           var BG=C.registerPlugin("BackgroundGeolocation");
           var LN=C.registerPlugin("LocalNotifications");
           var bgId=null;
@@ -202,6 +212,10 @@ jobs:
           /* 4) inside the app WhatsApp opens through the system (Android decides which app) */
           window.waIntent=function(){return "whatsapp://send?phone="+shP};
 
+          /* 5) the page may already be running: start the native watcher now */
+          try{bgId=null;window.startWatch()}catch(e){window.__nsNErr=String(e)}
+          }
+          nsBoot(0);
           })();
 
           EOF
