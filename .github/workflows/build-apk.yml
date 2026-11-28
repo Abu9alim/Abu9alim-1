@@ -64,6 +64,7 @@ jobs:
           cat > www/native.js <<'EOF'
           /* NextStop - native Android layer. Runs only inside the Android app, never in the browser. */
           (function(){
+          function nsPlug(C,n){var r=null;try{if(C&&typeof C.registerPlugin==="function")r=C.registerPlugin(n)}catch(e){}if(!r&&C&&C.Plugins)r=C.Plugins[n]||null;if(!r)throw new Error("noPlugin:"+n);return r}
           function nsBoot(n){
            var C=window.Capacitor,ok=false,pf="";
            try{pf=C&&C.getPlatform?C.getPlatform():""}catch(e){}
@@ -76,8 +77,8 @@ jobs:
            try{nsMain(C);window.__nsNatWhy="ok"}catch(e){window.__nsNatWhy="CRASH "+String(e&&e.message||e)+" @"+String(e&&e.stack||"").split("\n")[1]}
           }
           function nsMain(C){
-          var BG=C.registerPlugin("BackgroundGeolocation");
-          var LN=C.registerPlugin("LocalNotifications");
+          var BG=nsPlug(C,"BackgroundGeolocation");
+          var LN=nsPlug(C,"LocalNotifications");
           var bgId=null;
 
           /* 1) no browser-notification gate inside the app */
@@ -131,7 +132,7 @@ jobs:
             return true;
            }
            try{
-            var H=C.registerPlugin("CapacitorHttp");
+            var H=nsPlug(C,"CapacitorHttp");
             return H.get({url:l,headers:{
              "User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
              "Accept-Language":"ar,en;q=0.8",
@@ -222,6 +223,7 @@ jobs:
           cat > www/share.js <<'EOF'
           (function(){
           var C=window.Capacitor;
+          function nsPlug(C,n){var r=null;try{if(C&&typeof C.registerPlugin==="function")r=C.registerPlugin(n)}catch(e){}if(!r&&C&&C.Plugins)r=C.Plugins[n]||null;if(!r)throw new Error("noPlugin:"+n);return r}
           /* location shared from Google Maps: fill the link once, then the phone from the clipboard */
           window.__nsLast=0;
           window.nsShareSet=function(id,T){
@@ -233,7 +235,7 @@ jobs:
            al.value=m?m[0]:T.trim();
            try{al.dispatchEvent(new Event("input",{bubbles:true}))}catch(e){}
            try{updCancel()}catch(e){}
-           var CB=null;try{CB=C.registerPlugin("Clipboard")}catch(e){}
+           var CB=null;try{CB=nsPlug(C,"Clipboard")}catch(e){}
            var tries=0;
            var phoneOk=function(v){var n=(v||"").replace(/\D/g,"");return n.length>=7&&n.length<=15&&!/https?:|[a-zA-Z]/.test(v)};
            var isOld=function(v){
