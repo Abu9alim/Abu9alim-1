@@ -145,7 +145,7 @@ jobs:
           };
           window.nsTestNotif=function(){
            try{
-            LN.checkPermissions().then(function(r){
+            return LN.checkPermissions().then(function(r){
              if(!r||r.display!=="granted")return LN.requestPermissions();
              return r;
             }).then(function(r){
@@ -158,10 +158,10 @@ jobs:
               channelId:"arrive2",
               schedule:{at:new Date(Date.now()+10000),allowWhileIdle:true}
              }]});
-            }).then(function(){try{st(t("tnW"))}catch(e){}}).catch(function(e){
-             try{st("\u26a0\ufe0f "+String(e&&e.message||e))}catch(x){}
+            }).then(function(){return "OK"}).catch(function(e){
+             return String(e&&e.message||e);
             });
-           }catch(e){}
+           }catch(e){return Promise.resolve("EXC "+e)}
           };
           window.notify=function(title,body,i){
            try{
