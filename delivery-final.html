@@ -571,7 +571,7 @@ function refreshBg(){
  if(window.__nsNatDbg)x.push((ar?"آخر قراءة رابط: ":"Last link read: ")+String(window.__nsNatDbg).replace(/</g,"&lt;"));
  G("bgst").innerHTML=x.join("<br>");
 }
-window.testNotif=function(){if(window.nsTestNotif)window.nsTestNotif();else st(t("tnX"))};
+window.testNotif=function(){var el=G("bgst");function show(m){if(el)el.innerHTML=m}if(!window.nsTestNotif){show(t("tnX"));return}show("\u23f3 ...");Promise.resolve(window.nsTestNotif()).then(function(r){show(r==="OK"?t("tnW"):"\u26a0\ufe0f "+String(r).replace(/</g,"&lt;"))})};
 /* ===== in-app update prompt ===== */
 var UPK="ns_skip",UPT=0,upState=null;
 function vnum(s){return String(s||"").split(".").map(function(x){return parseInt(x,10)||0})}
