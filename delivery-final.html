@@ -117,7 +117,7 @@ body{padding-bottom:88px}
 <div class="sec"><div class="lb"><span data-t="wl"></span><i class="inf" onclick="tgI('wl')">i</i></div><div class="ih" id="ih_wl" data-t="info_wl"></div><div class="seg"><button id="w1" onclick="setWake(1)" data-t="wlOn"></button><button id="w2" onclick="setWake(0)" data-t="wlOff"></button></div></div>
 <div class="sec" id="bgsec" style="display:none"><div class="lb" data-t="bgT"></div><div class="ab" id="bgst" style="font-size:13px;line-height:1.7"></div><button class="bsm" onclick="testNotif()" data-t="tnB"></button></div>
 <div class="sec"><button class="bsm" onclick="exportLog()" data-t="logB"></button></div>
-<div class="sec"><div class="lb" data-t="about"></div><div class="ab"><b>NextStop</b> · v1.3 BETA<br><span data-t="aboutTxt"></span><br><span data-t="credit"></span></div></div>
+<div class="sec"><div class="lb" data-t="about"></div><div class="ab"><b>NextStop</b> · v1.3.1 BETA<br><span data-t="aboutTxt"></span><br><span data-t="credit"></span></div></div>
 <div class="sec" id="statsec"><div class="ab" style="font-size:12px;opacity:.75" data-t="statNote"></div></div>
 <button class="cl" onclick="saveSet()" data-t="setDone"></button>
 </div></div>
@@ -509,7 +509,7 @@ var PANEL_URL="https://nextstop-panel.sosona3011.workers.dev/ping";
 </script>
 <script id="v12">
 (function(){
-var APPV="1.3";
+var APPV="1.3.1";
 function G(id){return document.getElementById(id)}
 function isNative(){try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(e){return false}}
 /* ===== staged settings: nothing changes until "Done / Save" ===== */
@@ -768,6 +768,7 @@ window.addEventListener("resize",sched);
 var LK="ns_log",lastTr=0;
 function lg2(o){try{var a=JSON.parse(localStorage.getItem(LK)||"[]");a.push(o);if(a.length>800)a=a.slice(-800);localStorage.setItem(LK,JSON.stringify(a))}catch(e){}}
 function r4(x){return Math.round(x*10000)/10000}
+var NSA={};
 window.nsDirect=function(loc){
  try{
   if(!loc||loc.latitude==null)return;
@@ -775,10 +776,14 @@ window.nsDirect=function(loc){
   if(hid){try{localStorage.setItem("ns_bgn",String((+localStorage.getItem("ns_bgn")||0)+1))}catch(e){}}
   slots.forEach(function(s,i){
    if(!s||s.lat==null)return;n++;
+   if(s.late)return;
    var d=dist(P,s);if(d<bd){bd=d;best=i}
-   if(d>0.3&&arrived[i])delete arrived[i];
-   if(d<0.12&&(!acc||acc<=80)&&!arrived[i]){
-    arrived[i]=1;
+   var k=i+"|"+(s.phone||""),rec=NSA[k];
+   if(d>0.3&&rec&&rec.far!==1&&now-rec.t>60000)rec.far=1;
+   if(d>0.3&&rec&&rec.far===1&&now-rec.t>600000)delete NSA[k];
+   rec=NSA[k];
+   if(d<0.12&&(!acc||acc<=80)&&!rec){
+    NSA[k]={t:now};arrived[i]=1;
     try{notify(t("arrived")+" #"+rk(i),s.phone||"",i)}catch(e){}
     lg2({t:now,k:"arr",r:rk(i),n:n,d:Math.round(d*1000),d1:"",ml:r4(P.lat),mg:r4(P.lng),sl:r4(s.lat),sg:r4(s.lng),bg:hid});
    }
@@ -787,6 +792,9 @@ window.nsDirect=function(loc){
  }catch(e){}
 };
 window.__nsMap={open:open,close:close,state:S};
+document.addEventListener("visibilitychange",function(){
+ if(document.hidden){try{close()}catch(e){}try{var c=document.getElementById("mpc");if(c)c.classList.remove("on","ex")}catch(e){}try{var o=document.getElementById("ov");if(o&&o.className==="on"&&window.closeSet)closeSet()}catch(e){}}
+});
 })();
 </script>
 <script>
