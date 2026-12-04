@@ -117,7 +117,7 @@ body{padding-bottom:88px}
 <div class="sec"><div class="lb"><span data-t="wl"></span><i class="inf" onclick="tgI('wl')">i</i></div><div class="ih" id="ih_wl" data-t="info_wl"></div><div class="seg"><button id="w1" onclick="setWake(1)" data-t="wlOn"></button><button id="w2" onclick="setWake(0)" data-t="wlOff"></button></div></div>
 <div class="sec" id="bgsec" style="display:none"><div class="lb" data-t="bgT"></div><div class="ab" id="bgst" style="font-size:13px;line-height:1.7"></div><button class="bsm" onclick="testNotif()" data-t="tnB"></button></div>
 <div class="sec"><button class="bsm" onclick="exportLog()" data-t="logB"></button></div>
-<div class="sec"><div class="lb" data-t="about"></div><div class="ab"><b>NextStop</b> · v1.3.1 BETA<br><span data-t="aboutTxt"></span><br><span data-t="credit"></span></div></div>
+<div class="sec"><div class="lb" data-t="about"></div><div class="ab"><b>NextStop</b> · v1.3.2 BETA<br><span data-t="aboutTxt"></span><br><span data-t="credit"></span></div></div>
 <div class="sec" id="statsec"><div class="ab" style="font-size:12px;opacity:.75" data-t="statNote"></div></div>
 <button class="cl" onclick="saveSet()" data-t="setDone"></button>
 </div></div>
@@ -509,7 +509,7 @@ var PANEL_URL="https://nextstop-panel.sosona3011.workers.dev/ping";
 </script>
 <script id="v12">
 (function(){
-var APPV="1.3.1";
+var APPV="1.3.2";
 function G(id){return document.getElementById(id)}
 function isNative(){try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(e){return false}}
 /* ===== staged settings: nothing changes until "Done / Save" ===== */
@@ -778,7 +778,7 @@ window.nsDirect=function(loc){
    if(!s||s.lat==null)return;n++;
    if(s.late)return;
    var d=dist(P,s);if(d<bd){bd=d;best=i}
-   var k=i+"|"+(s.phone||""),rec=NSA[k];
+   var k=i+"|"+(s.phone||"")+"|"+r4(s.lat)+"|"+r4(s.lng),rec=NSA[k];
    if(d>0.3&&rec&&rec.far!==1&&now-rec.t>60000)rec.far=1;
    if(d>0.3&&rec&&rec.far===1&&now-rec.t>600000)delete NSA[k];
    rec=NSA[k];
