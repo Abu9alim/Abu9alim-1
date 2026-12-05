@@ -115,9 +115,9 @@ body{padding-bottom:88px}
 <div class="sec"><div class="lb"><span data-t="snd"></span><i class="inf" onclick="tgI('snd')">i</i></div><div class="ih" id="ih_snd" data-t="info_snd"></div><div class="seg"><button id="s1" onclick="setSnd(1)" data-t="sndOn"></button><button id="s2" onclick="setSnd(0)" data-t="sndOff"></button></div></div>
 <div class="sec"><div class="lb"><span data-t="wapp"></span><i class="inf" onclick="tgI('wapp')">i</i></div><div class="ih" id="ih_wapp" data-t="info_wapp"></div><div class="seg"><button id="wa3" onclick="setWapp('a')" data-t="waA"></button><button id="wa1" onclick="setWapp('r')" data-t="waR"></button><button id="wa2" onclick="setWapp('b')" data-t="waB"></button></div></div>
 <div class="sec"><div class="lb"><span data-t="wl"></span><i class="inf" onclick="tgI('wl')">i</i></div><div class="ih" id="ih_wl" data-t="info_wl"></div><div class="seg"><button id="w1" onclick="setWake(1)" data-t="wlOn"></button><button id="w2" onclick="setWake(0)" data-t="wlOff"></button></div></div>
-<div class="sec" id="bgsec" style="display:none"><div class="lb" data-t="bgT"></div><div class="ab" id="bgst" style="font-size:13px;line-height:1.7"></div><button class="bsm" onclick="testNotif()" data-t="tnB"></button></div>
+<div class="sec" id="bgsec" style="display:none"><div class="lb" data-t="bgT"></div><div class="ab" id="bgst" style="font-size:13px;line-height:1.7"></div><button class="bsm" onclick="testNotif()" data-t="tnB"></button> <button class="bsm" onclick="sendRep()" id="repB"></button></div>
 <div class="sec"><button class="bsm" onclick="exportLog()" data-t="logB"></button></div>
-<div class="sec"><div class="lb" data-t="about"></div><div class="ab"><b>NextStop</b> · v1.4.1 BETA<br><span data-t="aboutTxt"></span><br><span data-t="credit"></span></div></div>
+<div class="sec"><div class="lb" data-t="about"></div><div class="ab"><b>NextStop</b> · v1.4.2 BETA<br><span data-t="aboutTxt"></span><br><span data-t="credit"></span></div></div>
 <div class="sec" id="statsec"><div class="ab" style="font-size:12px;opacity:.75" data-t="statNote"></div></div>
 <button class="cl" onclick="saveSet()" data-t="setDone"></button>
 </div></div>
@@ -488,28 +488,40 @@ var PANEL_URL="https://nextstop-panel.sosona3011.workers.dev/ping";
  function ov(html){var o=document.getElementById("nsov");if(!o){o=document.createElement("div");o.id="nsov";o.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(15,10,30,.92);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:#fff;font-family:inherit";document.body.appendChild(o)}o.innerHTML=html;o.style.display="flex"}
  function hide(){var o=document.getElementById("nsov");if(o)o.style.display="none"}
  function paused(){ov('<div style="max-width:340px"><div style="font-size:44px">⏸️</div><div style="font-size:20px;font-weight:700;margin:10px 0">'+t("pausedT")+'</div><div style="opacity:.85;line-height:1.7;margin-bottom:16px">'+t("pausedM")+'</div><button id="nsretry" style="padding:12px 22px;border:0;border-radius:12px;background:#8b5cf6;color:#fff;font-size:16px">'+t("retry")+'</button></div>');document.getElementById("nsretry").onclick=function(){ping(true)}}
- function ping(force){
-  if(busy)return;var now=Date.now();if(!force&&now-lastP<60000)return;
-  var n=cnt();if(lastN>=0&&n>lastN)adds+=n-lastN;lastN=n;var a=adds;busy=true;lastP=now;
-  fetch(PANEL_URL,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({id:id,name:who,added:a})})
+ var US={day:"",s:0,d:0};
+ try{var _u=JSON.parse(localStorage.getItem("ns_us")||"null");if(_u&&typeof _u.s==="number")US=_u}catch(e){}
+ function dayKey(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+ function saveUS(){try{localStorage.setItem("ns_us",JSON.stringify(US))}catch(e){}}
+ if(!US.day)US.day=dayKey();
+ var lastTick=Date.now();
+ setInterval(function(){var n=Date.now(),g=Math.min(60,Math.round((n-lastTick)/1000));lastTick=n;if(document.visibilityState==="visible"&&asked){US.s+=g;saveUS()}},15000);
+ window.nsDest=function(){US.d+=1;saveUS()};
+ function ping(force,isOpen){
+  if(busy)return;var now=Date.now();if(!force&&now-lastP<600000)return;
+  var n=cnt();if(lastN>=0&&n>lastN)adds+=n-lastN;lastN=n;var a=adds,s=US.s,dd2=US.d,dy=US.day;busy=true;lastP=now;
+  fetch(PANEL_URL,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({id:id,name:who,added:a,sec:s,dest:dd2,day:dy,v:(window.nsAppV||""),open:isOpen?1:0})})
    .then(function(r){return r.json()})
-   .then(function(j){adds-=a;if(j&&j.enabled===false)paused();else if(document.getElementById("nsov")&&!document.getElementById("nsask"))hide()})
+   .then(function(j){adds-=a;US.s=Math.max(0,US.s-s);US.d=Math.max(0,US.d-dd2);if(!US.s&&!US.d)US.day=dayKey();saveUS();if(j&&j.enabled===false)paused();else if(document.getElementById("nsov")&&!document.getElementById("nsask"))hide()})
    .catch(function(){}).then(function(){busy=false});
  }
+ window.nsReport=function(diag){
+  return fetch(PANEL_URL.replace(/\/ping$/,"/report"),{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({id:id,name:who,v:(window.nsAppV||""),diag:diag})}).then(function(r){return r.json()}).then(function(j){return !!(j&&j.ok)}).catch(function(){return false});
+ };
  function askName(){
   ov('<div style="max-width:340px"><div style="font-size:20px;font-weight:700;margin-bottom:8px">'+t("nameQ")+'</div><div style="opacity:.85;line-height:1.7;margin-bottom:14px;font-size:14px">'+t("nameHint")+'</div><input id="nsask" maxlength="24" style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:0;font-size:16px;text-align:center;margin-bottom:12px"><div><button id="nsok" style="padding:12px 22px;border:0;border-radius:12px;background:#8b5cf6;color:#fff;font-size:16px;margin:4px">'+t("nameOk")+'</button><button id="nsno" style="padding:12px 18px;border:0;border-radius:12px;background:transparent;color:#fff;font-size:15px;margin:4px;opacity:.8">'+t("nameSkip")+'</button></div></div>');
-  function done(v){who=v;try{localStorage.setItem("nswho",who);localStorage.setItem("nsask","1")}catch(e){}asked=true;hide();var el=document.getElementById("nsask");if(el)el.id="";ping(true)}
+  function done(v){who=v;try{localStorage.setItem("nswho",who);localStorage.setItem("nsask","1")}catch(e){}asked=true;hide();var el=document.getElementById("nsask");if(el)el.id="";ping(true,true)}
   document.getElementById("nsok").onclick=function(){done((document.getElementById("nsask").value||"").trim().slice(0,24))};
   document.getElementById("nsno").onclick=function(){done("")};
  }
- if(!asked)askName();else ping(true);
- setInterval(function(){if(document.visibilityState==="visible"&&asked)ping(true)},300000);
+ if(!asked)askName();else setTimeout(function(){ping(true,true)},1500);
+ setInterval(function(){if(document.visibilityState==="visible"&&asked)ping(true)},3600000);
  document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&asked)ping(false)});
+ window.addEventListener("pagehide",function(){saveUS()});
 })();
 </script>
 <script id="v12">
 (function(){
-var APPV="1.4.1";
+var APPV="1.4.2";window.nsAppV=APPV;
 function G(id){return document.getElementById(id)}
 function isNative(){try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(e){return false}}
 /* ===== staged settings: nothing changes until "Done / Save" ===== */
@@ -586,6 +598,7 @@ var od=done;
 done=function(i){
  try{var s=slots[i];if(s){var L=liveList();
   lg({t:Date.now(),k:"done",r:L.indexOf(i)+1,n:L.length,d:Math.round(dd(i)),d1:L.length?Math.round(dd(L[0])):"",ml:me?r4(me.lat):"",mg:me?r4(me.lng):"",sl:r4(s.lat),sg:r4(s.lng),bg:document.hidden?1:0})}}catch(e){}
+ try{if(window.nsDest)window.nsDest()}catch(e){}
  od(i);
 };
 window.exportLog=function(){
@@ -608,8 +621,18 @@ function refreshBg(){
  if(h){var d=new Date(h);var hh=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);x.push(ar?"وصلك موقع وأنت خارج التطبيق: "+hh+" ✅ ("+(+localStorage.getItem("ns_bgn")||0)+")":"Location received while outside the app: "+hh+" ✅")}
  else x.push(ar?"لسا ما وصل موقع وأنت خارج التطبيق ❌":"No location received while outside the app yet ❌");
  if(window.__nsNatDbg)x.push((ar?"آخر قراءة رابط: ":"Last link read: ")+String(window.__nsNatDbg).replace(/</g,"&lt;"));
+ var rb=G("repB");if(rb)rb.textContent=ar?"📨 إرسال تقرير للمطوّر":"📨 Send report to developer";
  G("bgst").innerHTML=x.join("<br>");
 }
+window.sendRep=function(){
+ var ar=LANG==="ar",el=G("bgst"),b=G("repB");
+ try{
+  var rows=[];try{rows=JSON.parse(localStorage.getItem("ns_log")||"[]").slice(-80).map(function(o){var d=new Date(o.t);return [("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)+":"+("0"+d.getSeconds()).slice(-2),o.k,o.r,o.n,o.d,o.bg]})}catch(e){}
+  var dg={v:APPV,ua:String(navigator.userAgent||"").slice(0,170),lang:LANG,nat:window.__nsNatWhy||"",nerr:window.__nsNErr||"",err:window.__nsErr||"",natArr:!!window.nsNatArr,bgAgo:window.__nsBgAt?Math.round((Date.now()-window.__nsBgAt)/1000):null,bgn:+localStorage.getItem("ns_bgn")||0,stops:slots.filter(function(x){return x}).length,log:rows};
+  if(b)b.disabled=true;
+  Promise.resolve(window.nsReport?window.nsReport(dg):false).then(function(ok){if(b)b.disabled=false;var m=ok?(ar?"✅ انرسل التقرير للمطوّر":"✅ Report sent"):(ar?"⚠️ ما انرسل، تأكد من النت":"⚠️ Could not send, check internet");if(el)el.innerHTML+="<br>"+m})
+ }catch(e){if(b)b.disabled=false}
+};
 window.testNotif=function(){var el=G("bgst");function show(m){if(el)el.innerHTML=m}if(!window.nsTestNotif){show(t("tnX")+"<br><span dir=ltr style=\"font-size:11px;opacity:.8\">"+String((window.__nsNatWhy||"native.js not loaded")+" | "+(window.__nsErr||"")+" | "+(window.__nsNErr||"")).replace(/</g,"&lt;").slice(0,300)+"</span>");return}show("\u23f3 ...");Promise.resolve(window.nsTestNotif()).then(function(r){show(r==="OK"?t("tnW"):"\u26a0\ufe0f "+String(r).replace(/</g,"&lt;"))})};
 /* ===== in-app update prompt ===== */
 var UPK="ns_skip",UPT=0,upState=null;
