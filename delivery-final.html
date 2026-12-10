@@ -90,15 +90,25 @@ body{padding-bottom:88px}
 #mpc .bs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
 #mpc .bs button{border:0;border-radius:12px;padding:12px 2px;font:600 13px system-ui,sans-serif;color:#fff;display:flex;flex-direction:column;align-items:center;gap:4px}
 #mpc .bs button span{font-size:20px}
+
+#ap{border:2px solid var(--pri)}
+.arow .cw{flex:1;min-width:0;position:relative}.add>.cw{position:relative}.cw input{width:100%;padding-inline-end:36px}
+.cw .xb{position:absolute;inset-inline-end:3px;top:50%;transform:translateY(-50%);background:none;color:var(--mut);font-size:17px;padding:6px 9px;display:none}.cw.has .xb{display:block}
+#lgb{position:fixed;top:0;inset-inline-end:52px;z-index:6;width:46px;height:42px;padding:0;font-size:18px;font-weight:700;border:1px solid var(--bd);border-top:0;border-radius:0 0 14px 14px;background:var(--card);color:var(--tx)}
+.gh{display:flex;align-items:center;gap:8px;margin:12px 2px 6px;padding:7px 10px;border-radius:10px;background:var(--card);border:2px solid var(--gc);font-size:14px;font-weight:700}
+.gh b{background:var(--gc);color:#fff;border-radius:8px;min-width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center}
+.gh .gd{margin-inline-start:auto;direction:ltr;unicode-bidi:isolate;color:var(--gc)}
+#tz{transition:opacity .15s}
 </style>
 </head>
 <body>
+<button id="lgb" onclick="quickLang()" aria-label="Language"></button>
 <div class="hd">
 <button id="gear" onclick="openSet()" aria-label="Settings">⚙️</button>
 <div class="tl"><h1 data-t="title"></h1><span class="beta">BETA</span><span class="mut" id="cnt"></span></div>
 <div class="top2"><button onclick="locate()" data-t="loc"></button><button class="o" onclick="refreshList()" data-t="refresh"></button><button class="o2" id="fl" onclick="flipOrder()"></button></div>
 <div class="st" id="gps"></div>
-<div class="add"><input id="al" data-ph="phLink" inputmode="url" oninput="updCancel()"><div class="arow"><input id="ap" data-ph="phPhone" inputmode="tel" oninput="updCancel()"><button id="asv" onclick="addTop()"></button><button id="acn" class="g" style="display:none" onclick="cancelTop()" data-t="cancel"></button></div><div class="warn" id="aw"></div></div>
+<div class="add"><div class="cw"><input id="al" data-ph="phLink" inputmode="url" oninput="updCancel()"><button type="button" class="xb" id="xl" onclick="clr('al')">✕</button></div><div class="arow"><div class="cw"><input id="ap" data-ph="phPhone" inputmode="tel" oninput="updCancel()"><button type="button" class="xb" id="xp" onclick="clr('ap')">✕</button></div><button id="asv" onclick="addTop()"></button><button id="acn" class="g" style="display:none" onclick="cancelTop()" data-t="cancel"></button></div><div class="warn" id="aw"></div></div>
 </div>
 <div id="sb"><span class="sbi">&#128269;</span><input id="sq" type="search" inputmode="search" autocomplete="off" data-ph="phSearch" oninput="applySearch()"></div>
 <div id="list"></div>
@@ -110,6 +120,7 @@ body{padding-bottom:88px}
 <div class="sec"><div class="lb"><span data-t="mode"></span><i class="inf" onclick="tgI('mode')">i</i></div><div class="seg"><button id="mo1" onclick="setMode('auto')" data-t="mAuto"></button><button id="mo2" onclick="setMode('light')" data-t="mLight"></button><button id="mo3" onclick="setMode('dark')" data-t="mDark"></button></div><div class="ih" id="ih_mode" data-t="info_mode"></div></div>
 <div class="sec"><div class="lb"><span data-t="accent"></span><i class="inf" onclick="tgI('color')">i</i></div><div class="acc" id="acc"></div><div class="ih" id="ih_color" data-t="info_color"></div></div>
 <div class="sec"><div class="lb"><span data-t="upd"></span><i class="inf" onclick="tgI('upd')">i</i></div><div class="seg"><button id="au1" onclick="setAuto(1)" data-t="uAuto"></button><button id="au2" onclick="setAuto(0)" data-t="uMan"></button></div><div class="ih" id="ih_upd" data-t="info_upd"></div></div>
+<div class="sec"><div class="lb"><span data-t="grpT"></span><i class="inf" onclick="tgI('grp')">i</i></div><div class="ih" id="ih_grp" data-t="info_grp"></div><div class="seg"><button id="g1" onclick="setGrp(1)" data-t="grpOn"></button><button id="g2" onclick="setGrp(0)" data-t="grpOff"></button></div></div>
 <div class="sec"><div class="lb" data-t="units"></div><div class="seg"><button id="u1" onclick="setUnits('m')" data-t="metric"></button><button id="u2" onclick="setUnits('i')" data-t="imperial"></button></div></div>
 <div class="sec"><div class="lb" data-t="size"></div><input type="range" id="zr" min="80" max="150" step="10" oninput="setZoom(this.value)"><div class="zv" id="zv"></div></div>
 <div class="sec"><div class="lb"><span data-t="snd"></span><i class="inf" onclick="tgI('snd')">i</i></div><div class="ih" id="ih_snd" data-t="info_snd"></div><div class="seg"><button id="s1" onclick="setSnd(1)" data-t="sndOn"></button><button id="s2" onclick="setSnd(0)" data-t="sndOff"></button></div></div>
@@ -117,7 +128,7 @@ body{padding-bottom:88px}
 <div class="sec"><div class="lb"><span data-t="wl"></span><i class="inf" onclick="tgI('wl')">i</i></div><div class="ih" id="ih_wl" data-t="info_wl"></div><div class="seg"><button id="w1" onclick="setWake(1)" data-t="wlOn"></button><button id="w2" onclick="setWake(0)" data-t="wlOff"></button></div></div>
 <div class="sec" id="bgsec" style="display:none"><div class="lb" data-t="bgT"></div><div class="ab" id="bgst" style="font-size:13px;line-height:1.7"></div><button class="bsm" onclick="testNotif()" data-t="tnB"></button> <button class="bsm" onclick="sendRep()" id="repB"></button></div>
 <div class="sec"><button class="bsm" onclick="exportLog()" data-t="logB"></button></div>
-<div class="sec"><div class="lb" data-t="about"></div><div class="ab"><b>NextStop</b> · v1.4.2 BETA<br><span data-t="aboutTxt"></span><br><span data-t="credit"></span></div></div>
+<div class="sec"><div class="lb" data-t="about"></div><div class="ab"><b>NextStop</b> · v1.5.0 BETA<br><span data-t="aboutTxt"></span><br><span data-t="credit"></span></div></div>
 <div class="sec" id="statsec"><div class="ab" style="font-size:12px;opacity:.75" data-t="statNote"></div></div>
 <button class="cl" onclick="saveSet()" data-t="setDone"></button>
 </div></div>
@@ -125,7 +136,7 @@ body{padding-bottom:88px}
 <div id="sa" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;align-items:center;justify-content:center"><div style="background:var(--card);color:var(--tx);border-radius:18px;padding:20px;width:min(86vw,360px);text-align:center"><div style="font-size:17px;font-weight:700;margin-bottom:16px" data-t="saQ"></div><div style="display:flex;gap:10px"><button onclick="saveSet()" style="flex:1;padding:12px;border:0;border-radius:12px;background:var(--pri);color:#fff;font-size:16px" data-t="saY"></button><button onclick="discardSet()" style="flex:1;padding:12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);font-size:16px" data-t="saN"></button></div></div></div>
 <div id="up" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:99999;align-items:center;justify-content:center"><div style="background:var(--card);color:var(--tx);border-radius:18px;padding:20px;width:min(88vw,380px);text-align:center"><div id="upT" style="font-size:19px;font-weight:700;margin-bottom:10px"></div><div id="upM" style="font-size:15px;line-height:1.7;margin-bottom:14px"></div><div id="upN" style="display:none;background:#fee2e2;color:#b91c1c;border-radius:12px;padding:10px;font-size:13.5px;line-height:1.6;margin-bottom:14px"></div><div style="display:flex;gap:10px"><button onclick="upOk()" style="flex:1;padding:12px;border:0;border-radius:12px;background:var(--pri);color:#fff;font-size:16px" data-t="updOk"></button><button id="upS" onclick="upSkip()" style="flex:1;padding:12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);font-size:16px" data-t="updSk"></button></div></div></div>
 <script>
-var LANG="ar";try{LANG=localStorage.getItem("lang")||"ar"}catch(e){}
+var LANG=(String(navigator.language||"ar").toLowerCase().indexOf("ar")===0)?"ar":"en";try{LANG=localStorage.getItem("lang")||LANG}catch(e){}
 var D={
 ar:{title:"📍 NextStop",loc:"📍 حدّد موقعي",refresh:"🔄 تحديث",nearBtn:"⬇️ الأقرب",farBtn:"⬆️ الأبعد",farFirst:"⬆️ الترتيب: من الأبعد للأقرب",nearFirst:"⬇️ الترتيب: من الأقرب للأبعد",hint:"اضغط «حدّد موقعي» أول، وبعدها «تحديث» لترتيب الطرق",phLink:"الصق رابط قوقل ماب أو الإحداثيات",phPhone:"رقم الزبون",nofound:"ما فيه نتيجة",phSearch:"ابحث بأي أرقام من رقم الزبون",save:"➕ حفظ",saveEdit:"💾 حفظ التعديل",saveAnyway:"حفظ رغم التكرار",cancel:"✖ إلغاء",call:"اتصال",wa:"رسالة واتساب",wapp:"تطبيق الواتساب",waA:"تلقائي",waR:"واتساب",waB:"واتساب بزنس",sms:"رسالة نصية",copy:"نسخ الرقم",mode:"المظهر",mAuto:"تلقائي",mLight:"فاتح",mDark:"داكن",accent:"اللون",upd:"تحديث الترتيب",uAuto:"تلقائي",uMan:"يدوي",info_mode:"تلقائي: يتبع إعداد جوالك، فاتح بالنهار وداكن بالليل. أو اختر فاتح أو داكن دايماً.",info_color:"اللون الأساسي للأزرار والأرقام. الألوان اللي لها معنى (الأخضر عند الوصول، والأحمر لزر تم) ما تتغير.",info_upd:"تلقائي: التطبيق يعيد ترتيب المشاوير من الأقرب للأبعد بنفسه لما تتحرك أو تضيف مشوار، فما تحتاج تضغط تحديث. يدوي: الترتيب يبقى ثابت ويظهر زر تحديث، وتحدّثه أنت متى ما تبغى.",info_snd:"صوت قصير ينبهك لما توصل لموقع زبون.",info_wapp:"تلقائي: يفتح واتساب الافتراضي في جوالك. أو اختر العادي أو Business حسب اللي تستخدمه مع الزبائن.",info_wl:"يخلي الشاشة شغالة وأنت تستخدم التطبيق، عشان الموقع ما ينقطع.",copied:"تم النسخ ✓",statNote:"ℹ️ يرسل التطبيق لصاحبه اسمك (إن كتبته) ومدة الاستخدام وعدد المشاوير المضافة فقط. أرقام الزبائن والمواقع تبقى في جوالك ولا تُرسل أبداً.",pausedT:"التطبيق متوقف مؤقتاً",pausedM:"أوقفه المطوّر مؤقتاً. بياناتك ومشاويرك محفوظة في جوالك ولن تُحذف، وترجع كما هي أول ما يشتغل التطبيق.",retry:"🔄 إعادة المحاولة",nameQ:"وش اسمك؟",nameHint:"يظهر الاسم لصاحب التطبيق فقط، ليعرف من يجرّب. اختياري.",nameOk:"حفظ",nameSkip:"تخطّي",savedAt:"✅ انحفظ في الخانة ",setDone:"✔ تم / حفظ",saQ:"حفظ تغييرات الإعدادات؟",saY:"حفظ",saN:"تجاهل",navCp:"📋 اننسخ رقم الزبون",updT:"تحديث جديد متوفر",updM:"نزّل النسخة الجديدة من قناة NextStop على تيليجرام.",updOk:"موافق",updSk:"تخطي",reqT:"التحديث مطلوب",reqM:"لازم تحدّث التطبيق عشان تكمل.",reqN:"لا تخاف: ما راح ينحذف أي شيء من مشاويرك. التحديث بس يجيب الميزات الجديدة.",bgT:"🛰️ التتبع والإشعار",tnB:"🔔 اختبار الإشعار (بعد 10 ثواني)",tnW:"🔔 اطلع من التطبيق، يجي الإشعار بعد 10 ثواني",tnX:"هذي الميزة داخل التطبيق فقط",logB:"📤 نسخ سجل المشاوير",logOk:"✅ اننسخ السجل، الصقه وأرسله",logNo:"السجل فاضي لسا",
  nonum:"بدون رقم",nav:"🧭 وديني",restore:"⬆️ رجّعه",noans2:"⬇️ ما رد",done:"✔ تم",empty:"ما فيه مشاوير. أضف أول واحد من الخانة فوق.",
@@ -146,12 +157,14 @@ en:{title:"📍 NextStop",loc:"📍 My location",refresh:"🔄 Refresh",nearBtn:
  locating:"⏳ Finding your exact location...",roads:"⏳ Calculating road distances...",acc1:"📍 Your location accuracy: ",acc2:" m — ",byRoad:"sorted by road distance",byLine:"sorted by straight line (road calculation failed)",
  locErr:"⚠️ Couldn't get your location. Allow location in browser settings",sortedRoad:"🛣 Sorted by road distance (nearest first)",sortedLine:"⚠️ Couldn't calculate road distance, sorted by approximate straight line",needLoc:"⚠️ Tap “My location” first",updating:"⏳ Updating order..."}
 };
+Object.assign(D.ar,{grpT:"تقسيم الزباين بالحارات",grpOn:"شغّال",grpOff:"مطفي",info_grp:"الزباين القريبين من بعض يصيرون مجموعة (رقم ولون)، ويخلّص المجموعة كاملة قبل اللي بعدها.",gcust:"زباين"});
+Object.assign(D.en,{grpT:"Group customers by neighborhood",grpOn:"On",grpOff:"Off",info_grp:"Customers close to each other become one group (number + color). You finish the whole group before the next one.",gcust:"customers"});
 function t(k){return (D[LANG]&&D[LANG][k])||D.ar[k]||k}
 function applyLang(){
  var h=document.documentElement;h.lang=LANG;h.dir=LANG==="ar"?"rtl":"ltr";document.title="NextStop";
  document.querySelectorAll("[data-t]").forEach(function(e){e.textContent=t(e.getAttribute("data-t"))});
  document.querySelectorAll("[data-ph]").forEach(function(e){e.placeholder=t(e.getAttribute("data-ph"))});
- F("lang").value=LANG;
+ F("lang").value=LANG;try{F("lgb").textContent=LANG==="ar"?"E":"ع"}catch(e){}
  F("asv").textContent=editI!=null?t("saveEdit"):t("save");
  F("fl").textContent=t(rev?"farBtn":"nearBtn");
 }
@@ -264,6 +277,25 @@ function loadRoads(done){lastAP=me?{lat:me.lat,lng:me.lng}:null;lastAT=Date.now(
  }
  attempt();
 }
+var GRP=(function(){try{return localStorage.getItem("grp")!=="0"}catch(e){return true}})(),GRP_KM=0.2,GID={},GL=[],GC={};
+var GPAL=["#2563eb","#db2777","#059669","#d97706","#7c3aed","#0891b2","#dc2626","#65a30d"];
+function regroup(f){
+ GID={};GL=[];GC={};
+ var live=f.filter(function(i){var s=slots[i];return s&&!s.late&&s.lat!=null});
+ var par={};live.forEach(function(i){par[i]=i});
+ function fd(x){while(par[x]!==x){par[x]=par[par[x]];x=par[x]}return x}
+ for(var a=0;a<live.length;a++)for(var b=a+1;b<live.length;b++){if(dist(slots[live[a]],slots[live[b]])<=GRP_KM){par[fd(live[a])]=fd(live[b])}}
+ var mem={};live.forEach(function(i){var r=fd(i);(mem[r]=mem[r]||[]).push(i)});
+ var out=[],seen={},gn=0;
+ f.forEach(function(i){
+  if(seen[i])return;var s=slots[i];
+  if(!s||s.late||s.lat==null||mem[fd(i)].length<2){seen[i]=1;out.push(i);return}
+  var rt=fd(i),m=f.filter(function(j){return slots[j]&&!slots[j].late&&slots[j].lat!=null&&par[j]!==undefined&&fd(j)===rt});
+  gn++;var g={n:gn,ids:m,c:GPAL[(gn-1)%GPAL.length]};GL.push(g);
+  m.forEach(function(j){seen[j]=1;out.push(j);GID[j]=gn;GC[j]={bg:g.c}});
+ });
+ return out;
+}
 var ordF=[];try{ordF=JSON.parse(localStorage.getItem("ord")||"[]")}catch(x){ordF=[]}
 function calc(force){
  var f=[],e=[];
@@ -282,6 +314,7 @@ function calc(force){
   });
   f=nl.concat(lt);
  }
+ if(GRP)f=regroup(f);else{GID={};GL=[];GC={}}
  ordF=f.slice();order=f.concat(e);
  try{localStorage.setItem("ord",JSON.stringify(ordF))}catch(x){}
 }
@@ -303,11 +336,13 @@ function render(){
  if(editInl!=null){try{paint()}catch(e){}return}
  if(order.length!==N)calc();
  var h="",n=0;
+ var gsh={};
  order.forEach(function(i){
   var s=slots[i];if(!s)return;n++;
+  if(GRP&&GID[i]&&!gsh[GID[i]]){gsh[GID[i]]=1;var gg=GL[GID[i]-1];h+='<div class="gh" style="--gc:'+gg.c+'"><b>'+gg.n+'</b><span>'+gg.ids.length+' '+t("gcust")+'</span><span class="gd" id="gd'+gg.n+'"></span></div>'}
   var nav=s.lat!=null?"https://www.google.com/maps/dir/?api=1&destination="+s.lat+","+s.lng+"&travelmode=driving":s.link;
   var uns=s.lat==null&&/^https?:/i.test(s.link||"");
-  h+='<div class="card'+(uns?' uns':'')+'" id="c'+i+'"><div class="top"><span class="n">'+n+'</span><span class="nm" id="nm'+i+'"></span><span class="dist" id="d'+i+'"></span></div>'+
+  h+='<div class="card'+(uns?' uns':'')+'" id="c'+i+'"'+(GRP&&GID[i]?' style="border-inline-start:7px solid '+GC[i].bg+'"':'')+'><div class="top"><span class="n">'+n+'</span><span class="nm" id="nm'+i+'"></span><span class="dist" id="d'+i+'"></span></div>'+
   '<button class="ph" data-i="'+i+'">'+esc(s.phone||t("nonum"))+'</button>'+
   '<div class="row"><a class="b" data-i="'+i+'" target="_blank" rel="noopener" href="'+esc(nav)+'">'+t("nav")+'</a><button class="g" onclick="ed('+i+')">✏️</button><button class="g" onclick="lt('+i+')">'+(s.late?t("restore"):t("noans2"))+'</button><button class="r" onclick="done('+i+')">'+t("done")+'</button></div>'+(uns?'<button class="r rt" onclick="retry('+i+')">'+t("retry")+'</button>':'')+'</div>';
  });
@@ -327,6 +362,7 @@ function paint(){
   if(arr&&!arrived[i]){arrived[i]=1;try{navigator.vibrate&&navigator.vibrate([700,150,700,150,700,150,1200])}catch(e){}beep();notify(t("arrived")+" #"+rk(i),s.phone||"",i)}
   if(!arr)delete arrived[i];
  });
+ GL.forEach(function(g){var e=document.getElementById("gd"+g.n);if(!e)return;var i=g.ids[0],r=road[i],d=(me&&slots[i]&&slots[i].lat!=null)?dist(me,slots[i]):null;e.textContent=r?(fmt(r.d/1000)+(r.t!=null?" • "+fmtT(r.t):"")):(d!=null?"~"+fmt(d):"")});
 }
 function rk(j){var k=order.indexOf(j);return k<0?j+1:k+1}
 function pkey(p){var d=fix(p);return d.length>=8?d.slice(-8):""}
@@ -339,7 +375,7 @@ function dupMsg(i,l,p,c){var m=[],k=pkey(p);
 function resolveW(l){return fetch(RESOLVER+"?u="+encodeURIComponent(l)).then(function(r){return r.json()}).then(function(j){return j&&j.lat!=null?{lat:j.lat,lng:j.lng}:null}).catch(function(){return null})}
 function resolve(l){return resolveW(l).then(function(r){if(r||!window.nsNatResolve)return r;return window.nsNatResolve(l).then(function(c){return c&&!(me&&dist(me,c)>500)?c:null})})}
 function resetTop(){F("al").value="";F("ap").value="";F("aw").textContent="";F("asv").textContent=t("save");editI=null;warnedTop="";updCancel()}
-function updCancel(){F("acn").style.display=(editI!=null||F("al").value||F("ap").value||F("aw").textContent)?"":"none"}
+function updCancel(){try{F("al").parentNode.classList.toggle("has",!!F("al").value);F("ap").parentNode.classList.toggle("has",!!F("ap").value)}catch(e){}F("acn").style.display=(editI!=null||F("al").value||F("ap").value||F("aw").textContent)?"":"none"}
 function cleanLink(x){var m=String(x||"").match(/https?:\/\/[^\s<>"']+/i);if(!m)return x;var u=m[0].replace(/[.,;)\]]+$/,"");var g=u.match(/^https?:\/\/(?:maps\.app\.goo\.gl|goo\.gl\/maps)\/[A-Za-z0-9_-]+/i);return g?g[0]:u}
 function digitsOnly(x){return norm(x||"").replace(/\D/g,"")}
 function phoneLike(x){var v=norm(x||"").trim();if(!v||/https?:|[a-zA-Z]/.test(v))return false;if(!/^[+\d\s().\-]+$/.test(v))return false;var n=digitsOnly(v);return n.length>=7&&n.length<=15}
@@ -521,14 +557,27 @@ var PANEL_URL="https://nextstop-panel.sosona3011.workers.dev/ping";
 </script>
 <script id="v12">
 (function(){
-var APPV="1.4.2";window.nsAppV=APPV;
+window.quickLang=function(){LANG=LANG==="ar"?"en":"ar";try{localStorage.setItem("lang",LANG)}catch(e){}applyLang();F("aw").textContent="";warnedTop="";st(t("hint"));render()};
+window.clr=function(id){F(id).value="";F("aw").textContent="";warnedTop="";F("asv").textContent=editI!=null?t("saveEdit"):t("save");updCancel()};
+(function(){var hidAt=0;document.addEventListener("visibilitychange",function(){
+ if(document.visibilityState==="hidden"){hidAt=Date.now();return}
+ if(hidAt&&Date.now()-hidAt>15000&&editI==null&&editInl==null&&(F("al").value||F("ap").value)){resetTop()}
+ hidAt=0})})();
+(function(){var z=F("tz"),x0=0,y0=0,dx=0,dy=0,on=false;
+ function rs(){z.style.transform="";z.style.opacity=""}
+ z.addEventListener("touchstart",function(e){var q=e.touches[0];x0=q.clientX;y0=q.clientY;dx=dy=0;on=true},{passive:true});
+ z.addEventListener("touchmove",function(e){if(!on)return;var q=e.touches[0];dx=q.clientX-x0;dy=q.clientY-y0;z.style.transform="translate(calc(-50% + "+dx+"px),"+dy+"px)";z.style.opacity=Math.max(.2,1-Math.max(Math.abs(dx),Math.abs(dy))/200)},{passive:true});
+ z.addEventListener("touchend",function(){if(!on)return;on=false;var far=Math.max(Math.abs(dx),Math.abs(dy))>50;rs();if(far)hideToast()});
+ z.addEventListener("touchcancel",function(){on=false;rs()});
+})();
+var APPV="1.5.0";window.nsAppV=APPV;
 function G(id){return document.getElementById(id)}
 function isNative(){try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(e){return false}}
 /* ===== staged settings: nothing changes until "Done / Save" ===== */
 var PD=null;
 function has(){return !!PD&&Object.keys(PD).length>0}
 function stg(k,v){if(!PD)PD={};PD[k]=v;syncSet()}
-var oLang=setLang,oMode=setMode,oAcc=setAcc,oAuto=setAuto,oUn=setUnits,oSnd=setSnd,oWapp=setWapp,oWake=setWake,oOpen=openSet,_sy=syncSet;
+var oLang=setLang,oMode=setMode,oAcc=setAcc,oAuto=setAuto,oUn=setUnits,oSnd=setSnd,oWapp=setWapp,oWake=setWake,oOpen=openSet,_sy=syncSet,oGrp=function(v){GRP=!!v;try{localStorage.setItem("grp",GRP?"1":"0")}catch(e){}calc(true);render()};
 setLang=function(v){stg("lang",v==="en"?"en":"ar")};
 setMode=function(v){stg("mode",v)};
 setAcc=function(k){stg("acc",k)};
@@ -538,6 +587,7 @@ setZoom=function(v){stg("zm",parseInt(v,10)||100)};
 setSnd=function(v){stg("snd",!!v)};
 setWapp=function(v){stg("wapp",v)};
 setWake=function(v){stg("wl",!!v)};
+window.setGrp=function(v){stg("grp",!!v)};
 syncSet=function(){
  if(!has()){_sy();return}
  var sv={LANG:LANG,MODE:MODE,ACC:ACC,AUTO:AUTO,UN:UN,ZM:ZM,SND:SND,WAPP:WAPP,WL:WL},p=PD;
@@ -546,6 +596,8 @@ syncSet=function(){
  try{_sy()}finally{LANG=sv.LANG;MODE=sv.MODE;ACC=sv.ACC;AUTO=sv.AUTO;UN=sv.UN;ZM=sv.ZM;SND=sv.SND;WAPP=sv.WAPP;WL=sv.WL}
  if(p.lang!==undefined)G("lang").value=p.lang;
 };
+var _sy3=syncSet;
+syncSet=function(){_sy3();try{var g=(PD&&PD.grp!==undefined)?PD.grp:GRP;G("g1").className=g?"on":"";G("g2").className=g?"":"on"}catch(e){}};
 window.saveSet=function(){
  var p=PD;PD=null;
  if(p){
@@ -557,6 +609,7 @@ window.saveSet=function(){
   if(p.wapp!==undefined)oWapp(p.wapp);
   if(p.wl!==undefined)oWake(p.wl);
   if(p.auto!==undefined)oAuto(p.auto);
+  if(p.grp!==undefined)oGrp(p.grp);
   if(p.lang!==undefined)oLang(p.lang);
  }
  G("sa").style.display="none";G("ov").className="";syncSet();
@@ -717,7 +770,7 @@ function build(){
  var nl=0;slots.forEach(function(s,i){if(!s)return;if(s.lat==null){nl++;return}pts.push({i:i,lat:s.lat,lng:s.lng,r:rk(i)})});
  pts.sort(function(a,c){return a.r-c.r});
  pts.forEach(function(p){
-  var s=slots[p.i],cl=col(p.r,pts.length),e=document.createElement("div");
+  var s=slots[p.i],cl=GC[p.i]?{bg:GC[p.i].bg,fg:"#fff"}:col(p.r,pts.length),e=document.createElement("div");
   e.className="mk hit"+(s.late?" lt":"");e.dataset.i=p.i;
   e.innerHTML='<div class="pn" style="background:'+cl.bg+'"><b style="color:'+cl.fg+'">'+p.r+'</b></div>';
   e.addEventListener("click",function(ev){ev.stopPropagation();if(moved>8)return;pick(p.i)});
