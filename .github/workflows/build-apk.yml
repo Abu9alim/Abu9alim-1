@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 env:
-  NS_VERSION: "1.5.0"   # change this number for every update: 1.1, 1.2, 1.3 ...
+  NS_VERSION: "1.5.1"   # change this number for every update: 1.1, 1.2, 1.3 ...
 
 jobs:
   build:
@@ -248,6 +248,34 @@ jobs:
           /* 4) inside the app WhatsApp opens through the system (Android decides which app) */
           window.waIntent=function(){return "whatsapp://send?phone="+shP};
 
+          /* 4b) Daleeli (Shaheen Driver): copy the customer number, then open the company app */
+          try{
+           var DPK="com.dalilee_app.driver";
+           window.nsOpenApp=function(pkg){return Promise.resolve(nsPlug(C,"NsArrive").openApp({pkg:pkg}))};
+           var dEn=function(){try{return LANG==="en"}catch(e){return false}};
+           var dSh=document.getElementById("sh");
+           if(dSh&&!document.getElementById("sh5")){
+            var dA=document.createElement("a");dA.id="sh5";dA.setAttribute("href","#");
+            dA.innerHTML='<span>\ud83d\udcf2</span><b id="dalb"></b>';
+            dSh.appendChild(dA);
+            var dLbl=function(){var b=document.getElementById("dalb");if(b)b.textContent=dEn()?"Copy number + open Shaheen Driver":"\u0646\u0633\u062e \u0627\u0644\u0631\u0642\u0645 \u0648\u0641\u062a\u062d \u062f\u0644\u064a\u0644\u064a"};
+            dLbl();
+            var dOpen=window.openSheet;
+            if(typeof dOpen==="function")window.openSheet=function(i){dOpen(i);dLbl()};
+            dA.addEventListener("click",function(e){
+             e.preventDefault();e.stopPropagation();
+             var num=String(shR||"");if(!num)return;
+             var went=false;
+             var go=function(){
+              if(went)return;went=true;
+              window.nsOpenApp(DPK).then(function(){try{st(dEn()?"\u2705 Number copied":"\u2705 \u0627\u0646\u0646\u0633\u062e \u0627\u0644\u0631\u0642\u0645\u060c \u0627\u0644\u0635\u0642\u0647 \u0641\u064a \u0628\u062d\u062b \u062f\u0644\u064a\u0644\u064a")}catch(x){}}).catch(function(){try{st(dEn()?"\u26a0\ufe0f Shaheen Driver is not installed":"\u26a0\ufe0f \u062a\u0637\u0628\u064a\u0642 \u062f\u0644\u064a\u0644\u064a (Shaheen Driver) \u063a\u064a\u0631 \u0645\u062b\u0628\u0651\u062a")}catch(x){}});
+             };
+             copyTxt(num,go);
+             setTimeout(go,500);
+            });
+           }
+          }catch(e){window.__nsNErr="DAL "+String(e)}
+
           /* 5) the page may already be running: start the native watcher now */
           try{bgId=null;window.startWatch()}catch(e){window.__nsNErr=String(e)}
           }
@@ -355,6 +383,8 @@ jobs:
               if line not in s:
                   add += "    " + line + "\n"
           s = s.replace("<application", add + "    <application", 1)
+          if "<queries>" not in s:
+              s = s.replace("<application", "    <queries>\n        <package android:name=\"com.dalilee_app.driver\" />\n    </queries>\n    <application", 1)
           share = ("        <intent-filter>\n"
                    "            <action android:name=\"android.intent.action.SEND\" />\n"
                    "            <category android:name=\"android.intent.category.DEFAULT\" />\n"
@@ -677,6 +707,27 @@ jobs:
                       call.resolve(r);
                   } catch (Exception e) {
                       call.reject(String.valueOf(e.getMessage()));
+                  }
+              }
+
+              @PluginMethod
+              public void openApp(PluginCall call) {
+                  try {
+                      String pkg = call.getString("pkg", "");
+                      android.content.Context c = getContext();
+                      android.content.Intent in = c.getPackageManager().getLaunchIntentForPackage(pkg);
+                      if (in == null) {
+                          in = new android.content.Intent(android.content.Intent.ACTION_MAIN);
+                          in.addCategory(android.content.Intent.CATEGORY_LAUNCHER);
+                          in.setClassName(pkg, pkg + ".MainActivity");
+                      }
+                      in.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                      c.startActivity(in);
+                      JSObject r = new JSObject();
+                      r.put("ok", true);
+                      call.resolve(r);
+                  } catch (Exception e) {
+                      call.reject("notInstalled");
                   }
               }
 
